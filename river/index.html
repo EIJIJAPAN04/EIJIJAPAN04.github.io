@@ -815,6 +815,11 @@ composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.33, 0.55, 0.82);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
+// 起動直後は composer の RT が CSS ピクセル寸法 (innerWidth x innerHeight) のままになり、
+// DPR>1 の環境で実描画バッファより小さくなるため、初期化時にも寸法を合わせる
+// (バグ修正 2026-11-29; リサイズ/階調変更時は applyTier/onResize が同じ処理を行う)。
+composer.setPixelRatio(renderer.getPixelRatio());
+composer.setSize(innerWidth, innerHeight);
 
 // ---- 音 (全てシンセサイズ) ----
 const AudioSys = {
@@ -942,9 +947,31 @@ function eraIndexAt(z){
 
 // ---- モデル読み込み → 街並み構築 ----
 const gltfLoader = new GLTFLoader();
+// ゼロ長・非有限の法線を取り除く (バグ修正 2026-11-29):
+// pine_tree_01 の実ジオメトリには長さ0の法線が大量に含まれる (実測: bark 1647/6024,
+// trunk 39/938, twig 2459/12294 頂点)。シェーダ内の normalize(0ベクトル) は NaN を生み、
+// その NaN が HalfFloat レンダーターゲットに書き込まれると UnrealBloomPass の
+// ブラーパスで画面全体に拡散し、OutputPass が NaN を黒として表示して画面の大半が
+// 真っ黒になる。読み込み時に上向きの安全な法線へ置換する (該当頂点は現状 NaN で
+// 描画不能なので見た目の劣化はない)。
+function sanitizeNormals(root){
+  root.traverse(o => {
+    if (!o.isMesh || !o.geometry) return;
+    const n = o.geometry.getAttribute('normal');
+    if (!n) return;
+    let fixed = 0;
+    for (let i = 0; i < n.count; i++) {
+      const x = n.getX(i), y = n.getY(i), z = n.getZ(i);
+      const len2 = x * x + y * y + z * z;
+      if (!Number.isFinite(len2) || len2 < 1e-4) { n.setXYZ(i, 0, 1, 0); fixed++; }
+    }
+    if (fixed) n.needsUpdate = true;
+  });
+}
 async function loadProto(path){
   try {
     const g = await gltfLoader.loadAsync(path);
+    sanitizeNormals(g.scene);
     g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
     return g.scene;
   } catch(e) { console.warn('model load failed:', path, e); return null; }
@@ -957,6 +984,7 @@ let modelsReady = false;
     loadProto('./assets/models/coast_rocks_02/coast_rocks_02_web.glb'),
   ]);
   buildEraChunks({ pine: pine || broad, broad, rock });
+  sanitizeNormals(scene); // 手続き生成ジオメトリ (ConeGeometry の頂点等) の同種の欠陥も一括で除去
   modelsReady = true;
   document.getElementById('loadFill').style.width = '100%';
   setTimeout(() => document.getElementById('loading').style.display = 'none', 350);
