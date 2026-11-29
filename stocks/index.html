@@ -78,6 +78,18 @@ canvas.spark{width:92px; height:30px;}
 .flash-up{animation:flashUp .9s ease-out;}
 .flash-down{animation:flashDown .9s ease-out;}
 
+/* ---------- 検索・絞り込み ---------- */
+.scode{font-size:11px; color:var(--muted2); font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:.05em;}
+.filterbox{margin-bottom:10px;}
+.searchrow{display:flex; align-items:center; gap:8px; background:var(--panel2); border:1px solid var(--line2); border-radius:10px; padding:0 10px;}
+.searchrow .sic{font-size:14px; opacity:.8;}
+.searchinput{flex:1; min-width:0; background:transparent; border:none; outline:none; color:var(--text); font-family:inherit; font-size:14px; padding:10px 0; min-height:42px;}
+.searchinput::placeholder{color:var(--muted2);}
+.chips{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;}
+.chip{border:1px solid var(--line2); background:rgba(255,255,255,.03); color:var(--muted); border-radius:999px; padding:7px 12px; font-size:12px; font-weight:800; min-height:34px;}
+.chip.on{background:var(--gold); border-color:var(--gold); color:#231a02;}
+.nohit{padding:16px 10px; text-align:center; color:var(--muted); font-size:13px; border:1px dashed var(--line2); border-radius:10px; margin-bottom:10px; line-height:1.6;}
+
 /* ---------- おすすめ ---------- */
 .rec-card{display:flex; gap:10px; align-items:flex-start; background:rgba(255,255,255,.03); border:1px solid var(--line); border-left:4px solid var(--gold); border-radius:10px; padding:10px 12px; cursor:pointer;}
 .rec-card + .rec-card{margin-top:8px;}
@@ -224,6 +236,17 @@ footer{max-width:1240px; margin:0 auto; padding:6px 16px 26px; color:var(--muted
     <div>
       <section class="panel">
         <h2>銘柄一覧</h2>
+        <div class="filterbox">
+          <div class="searchrow"><span class="sic">🔍</span><input class="searchinput" id="listSearch" type="search" placeholder="銘柄コード・銘柄名で検索" autocomplete="off"></div>
+          <div class="chips" id="listChips">
+            <button type="button" class="chip on" data-band="0">すべて</button>
+            <button type="button" class="chip" data-band="500">500円以下</button>
+            <button type="button" class="chip" data-band="1000">1,000円以下</button>
+            <button type="button" class="chip" data-band="2000">2,000円以下</button>
+            <button type="button" class="chip" data-band="3000">3,000円以下</button>
+          </div>
+        </div>
+        <div class="nohit" id="listNoHit" style="display:none">該当する銘柄がありません。<br>検索条件を変えてみてください。</div>
         <div id="stockList"><div class="muted small">銘柄を選ぶと、ここに表示されます。</div></div>
       </section>
       <section class="panel">
@@ -297,6 +320,17 @@ footer{max-width:1240px; margin:0 auto; padding:6px 16px 26px; color:var(--muted
       <span id="pickCount">選択中 0 / 8</span>
       <span id="pickMsg"></span>
     </div>
+    <div class="filterbox">
+      <div class="searchrow"><span class="sic">🔍</span><input class="searchinput" id="pickSearch" type="search" placeholder="銘柄コード・銘柄名で検索（例：7835、北斗）" autocomplete="off"></div>
+      <div class="chips" id="pickChips">
+        <button type="button" class="chip on" data-band="0">すべて</button>
+        <button type="button" class="chip" data-band="500">500円以下</button>
+        <button type="button" class="chip" data-band="1000">1,000円以下</button>
+        <button type="button" class="chip" data-band="2000">2,000円以下</button>
+        <button type="button" class="chip" data-band="3000">3,000円以下</button>
+      </div>
+    </div>
+    <div class="nohit" id="pickNoHit" style="display:none">該当する銘柄がありません。<br>検索条件を変えてみてください。</div>
     <div class="pick-grid" id="pickGrid"></div>
     <div class="pick-actions">
       <button class="bigbtn ghost" id="autoPickBtn">おまかせ（自動で8銘柄）</button>
@@ -334,22 +368,22 @@ const TICK_MS = 1500;
 const PICK_COUNT = 8;
 
 const UNIVERSE = [
-  {name:'さくら電機',       sector:'電機',           group:'テック',         base:2400, vol:0.022, drift: 0.0005, mark:'さ', color:'#7c5cd6'},
-  {name:'富士フーズ',       sector:'食品',           group:'生活',           base:1150, vol:0.012, drift: 0.0003, mark:'富', color:'#d98a3d'},
-  {name:'ねこねこ物流',     sector:'物流',           group:'生活',           base: 860, vol:0.018, drift: 0.0008, mark:'ね', color:'#3da5d9'},
-  {name:'北斗ゲームズ',     sector:'ゲーム',         group:'テック',         base:3280, vol:0.035, drift: 0.0010, mark:'北', color:'#d94f6a'},
-  {name:'みらい銀行',       sector:'銀行',           group:'金融・インフラ', base: 640, vol:0.010, drift: 0.0001, mark:'み', color:'#4f7dd9'},
-  {name:'太陽ソーラー',     sector:'エネルギー',     group:'テック',         base:1520, vol:0.030, drift: 0.0012, mark:'太', color:'#d9b23d'},
-  {name:'大和建設',         sector:'建設',           group:'金融・インフラ', base:1940, vol:0.014, drift: 0.0002, mark:'大', color:'#8a6f4d'},
-  {name:'星空エアライン',   sector:'航空',           group:'旅行',           base:2760, vol:0.028, drift:-0.0002, mark:'星', color:'#4db8d9'},
-  {name:'あおぞら薬品',     sector:'医薬',           group:'ヘルスケア',     base:4120, vol:0.020, drift: 0.0006, mark:'あ', color:'#4fd98a'},
-  {name:'海原水産',         sector:'水産',           group:'生活',           base: 720, vol:0.016, drift: 0.0000, mark:'海', color:'#3d7bd9'},
-  {name:'雷神モータース',   sector:'自動車',         group:'製造',           base:2050, vol:0.024, drift: 0.0004, mark:'雷', color:'#6a7bd9'},
-  {name:'ゆめかわアパレル', sector:'アパレル',       group:'生活',           base: 980, vol:0.026, drift: 0.0003, mark:'ゆ', color:'#d94fb8'},
-  {name:'銀河通信',         sector:'通信',           group:'テック',         base:1680, vol:0.015, drift: 0.0005, mark:'銀', color:'#5c8ad9'},
-  {name:'森のホテルズ',     sector:'ホテル・観光',   group:'旅行',           base:1340, vol:0.027, drift: 0.0002, mark:'森', color:'#4dd9a5'},
-  {name:'鉄壁セキュリティ', sector:'ITセキュリティ', group:'テック',         base:3650, vol:0.032, drift: 0.0011, mark:'鉄', color:'#5c6ad9'},
-  {name:'大地アグリ',       sector:'農業',           group:'生活',           base: 540, vol:0.013, drift: 0.0002, mark:'地', color:'#7bd94f'},
+  {code:6752, name:'さくら電機',       sector:'電機',           group:'テック',         base:2400, vol:0.022, drift: 0.0005, mark:'さ', color:'#7c5cd6'},
+  {code:2910, name:'富士フーズ',       sector:'食品',           group:'生活',           base:1150, vol:0.012, drift: 0.0003, mark:'富', color:'#d98a3d'},
+  {code:9069, name:'ねこねこ物流',     sector:'物流',           group:'生活',           base: 860, vol:0.018, drift: 0.0008, mark:'ね', color:'#3da5d9'},
+  {code:7835, name:'北斗ゲームズ',     sector:'ゲーム',         group:'テック',         base:3280, vol:0.035, drift: 0.0010, mark:'北', color:'#d94f6a'},
+  {code:8360, name:'みらい銀行',       sector:'銀行',           group:'金融・インフラ', base: 640, vol:0.010, drift: 0.0001, mark:'み', color:'#4f7dd9'},
+  {code:3856, name:'太陽ソーラー',     sector:'エネルギー',     group:'テック',         base:1520, vol:0.030, drift: 0.0012, mark:'太', color:'#d9b23d'},
+  {code:1925, name:'大和建設',         sector:'建設',           group:'金融・インフラ', base:1940, vol:0.014, drift: 0.0002, mark:'大', color:'#8a6f4d'},
+  {code:9207, name:'星空エアライン',   sector:'航空',           group:'旅行',           base:2760, vol:0.028, drift:-0.0002, mark:'星', color:'#4db8d9'},
+  {code:4536, name:'あおぞら薬品',     sector:'医薬',           group:'ヘルスケア',     base:4120, vol:0.020, drift: 0.0006, mark:'あ', color:'#4fd98a'},
+  {code:1334, name:'海原水産',         sector:'水産',           group:'生活',           base: 720, vol:0.016, drift: 0.0000, mark:'海', color:'#3d7bd9'},
+  {code:7259, name:'雷神モータース',   sector:'自動車',         group:'製造',           base:2050, vol:0.024, drift: 0.0004, mark:'雷', color:'#6a7bd9'},
+  {code:2685, name:'ゆめかわアパレル', sector:'アパレル',       group:'生活',           base: 980, vol:0.026, drift: 0.0003, mark:'ゆ', color:'#d94fb8'},
+  {code:9437, name:'銀河通信',         sector:'通信',           group:'テック',         base:1680, vol:0.015, drift: 0.0005, mark:'銀', color:'#5c8ad9'},
+  {code:9729, name:'森のホテルズ',     sector:'ホテル・観光',   group:'旅行',           base:1340, vol:0.027, drift: 0.0002, mark:'森', color:'#4dd9a5'},
+  {code:3857, name:'鉄壁セキュリティ', sector:'ITセキュリティ', group:'テック',         base:3650, vol:0.032, drift: 0.0011, mark:'鉄', color:'#5c6ad9'},
+  {code:3549, name:'大地アグリ',       sector:'農業',           group:'生活',           base: 460, vol:0.013, drift: 0.0002, mark:'地', color:'#7bd94f'},
 ];
 
 /* ================= 便利関数 ================= */
@@ -363,12 +397,19 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const randInt = (a, b) => Math.floor(rand(a, b + 1));
 function gauss(){ let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 function riskLabel(vol){ if (vol < 0.015) return {t:'値動き 小', dots:'●○○'}; if (vol < 0.025) return {t:'値動き 中', dots:'●●○'}; return {t:'値動き 大', dots:'●●●'}; }
+function matchStock(s, q, band){
+  if (band > 0 && s.price > band) return false;
+  if (!q) return true;
+  return s.name.indexOf(q) >= 0 || String(s.code).indexOf(q) >= 0;
+}
 
 /* ================= 状態 ================= */
 let stocks = [];        // 全16銘柄オブジェクト
 let market = [];        // 選ばれた8銘柄（stocksへの参照）
 let chosenIdx = [];     // 選ばれた銘柄のUNIVERSEインデックス
 let picked = new Set(); // 銘柄選択画面での選択
+let pickQ = '', pickBand = 0;   // 選択画面の検索語・価格上限（0=すべて）
+let listQ = '', listBand = 0;   // ゲーム中一覧の検索語・価格上限（0=すべて）
 let cash = START_CASH, day = 1, trades = 0, realized = 0;
 let holdings = {};      // market index -> {shares, cost}
 let effects = [];       // {target: market idx | 'all' | group名, pct, daysLeft}
@@ -409,19 +450,23 @@ function stockValue(){ let v = 0; for (const k in holdings) v += holdings[k].sha
 function renderPick(){
   const grid = $('pickGrid');
   grid.innerHTML = '';
+  let shown = 0;
   stocks.forEach((s, i) => {
+    if (!matchStock(s, pickQ, pickBand)) return;
+    shown++;
     const r = riskLabel(s.vol);
     const b = document.createElement('button');
     b.className = 'pcard' + (picked.has(i) ? ' picked' : '');
     b.innerHTML = '<span class="check">✓</span>' +
       '<span class="pc-top"><span class="savatar" style="--c:' + s.color + ';width:32px;height:32px;font-size:14px;border-radius:9px;">' + s.mark + '</span>' +
       '<span class="pc-name">' + s.name + '</span></span>' +
-      '<span class="pc-sec">' + s.sector + '</span>' +
+      '<span class="pc-sec">' + s.code + ' ・ ' + s.sector + '</span>' +
       '<span class="pc-price">' + fmtYen(s.price) + '</span>' +
       '<span class="pc-risk">' + r.t + ' <span class="dots">' + r.dots + '</span></span>';
     b.addEventListener('click', () => togglePick(i));
     grid.appendChild(b);
   });
+  $('pickNoHit').style.display = shown ? 'none' : '';
   $('pickCount').textContent = '選択中 ' + picked.size + ' / ' + PICK_COUNT;
   $('startBtn').disabled = picked.size !== PICK_COUNT;
 }
@@ -649,7 +694,7 @@ function buildRows(){
     row.className = 'srow';
     row.innerHTML =
       '<div class="savatar" style="--c:' + s.color + '">' + s.mark + '</div>' +
-      '<div><div class="sname">' + s.name + '<span class="badge-news" style="display:none"></span></div>' +
+      '<div><div class="sname">' + s.name + '<span class="scode">' + s.code + '</span><span class="badge-news" style="display:none"></span></div>' +
       '<div class="ssec">' + s.sector + '<span class="held"></span></div></div>' +
       '<canvas class="spark"></canvas>' +
       '<div class="sprice"><div class="sp">' + fmtYen(s.price) + '</div><div class="sc"></div></div>';
@@ -677,8 +722,12 @@ function render(){
   plEl.className = 'v ' + chgCls(pl);
   $('stockVal').textContent = fmtYen(stockValue());
   // 銘柄リスト
+  let listShown = 0;
   market.forEach((s, i) => {
     const r = rowRefs[i]; if (!r) return;
+    const vis = matchStock(s, listQ, listBand);
+    r.root.style.display = vis ? '' : 'none';
+    if (vis) listShown++;
     r.root.classList.toggle('selected', i === sel);
     r.sp.textContent = fmtYen(s.price);
     r.sc.textContent = arrow(s.dayChg) + ' ' + fmtPct(s.dayChg);
@@ -695,6 +744,7 @@ function render(){
     r.held.textContent = h && h.shares > 0 ? ' ・ 保有 ' + h.shares.toLocaleString('ja-JP') + '株' : '';
     drawSpark(r.spark, s);
   });
+  $('listNoHit').style.display = (market.length && listShown === 0) ? '' : 'none';
   document.querySelectorAll('[data-rec-price]').forEach(el => { el.textContent = fmtYen(market[+el.dataset.recPrice].price); });
   renderDetail();
   renderHoldings();
@@ -705,7 +755,7 @@ function renderDetail(){
   const av = $('dAvatar');
   av.textContent = s.mark; av.style.setProperty('--c', s.color);
   $('dName').textContent = s.name;
-  $('dSector').textContent = s.sector + '（' + s.group + '）';
+  $('dSector').textContent = s.code + ' ・ ' + s.sector + '（' + s.group + '）';
   const dp = $('dPrice');
   dp.textContent = fmtYen(s.price);
   if (s.flash){ dp.classList.remove('flash-up', 'flash-down'); void dp.offsetWidth; dp.classList.add(s.flash === 'up' ? 'flash-up' : 'flash-down'); }
@@ -890,6 +940,20 @@ $('againBtn').addEventListener('click', () => {
   renderPick();
   startGame();
 });
+$('pickSearch').addEventListener('input', e => { pickQ = e.target.value.trim(); renderPick(); });
+$('listSearch').addEventListener('input', e => { listQ = e.target.value.trim(); render(); });
+document.querySelectorAll('#pickChips .chip').forEach(ch => ch.addEventListener('click', () => {
+  document.querySelectorAll('#pickChips .chip').forEach(c => c.classList.remove('on'));
+  ch.classList.add('on');
+  pickBand = Number(ch.dataset.band);
+  renderPick();
+}));
+document.querySelectorAll('#listChips .chip').forEach(ch => ch.addEventListener('click', () => {
+  document.querySelectorAll('#listChips .chip').forEach(c => c.classList.remove('on'));
+  ch.classList.add('on');
+  listBand = Number(ch.dataset.band);
+  render();
+}));
 $('buy10').addEventListener('click', () => buy(10));
 $('buy100').addEventListener('click', () => buy(100));
 $('buyMax').addEventListener('click', () => buy('max'));
@@ -902,6 +966,10 @@ window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer
 /* ================= 検証用フック（画面には表示されません） ================= */
 window.__sim = {
   pickState: () => ({picked: [...picked], count: picked.size}),
+  filters: () => ({pickQ, pickBand, listQ, listBand}),
+  allStocks: () => stocks.map(s => ({name: s.name, code: s.code, price: s.price})),
+  visiblePick: () => [...document.querySelectorAll('#pickGrid .pcard .pc-name')].map(el => el.textContent),
+  visibleRows: () => rowRefs.filter(r => r.root.style.display !== 'none').map(r => r.name.childNodes[0].textContent),
   togglePick: i => togglePick(i),
   autoPick: () => autoPick(),
   start: () => startGame(),
