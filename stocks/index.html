@@ -59,17 +59,18 @@ main{max-width:1240px; margin:0 auto; padding:14px 16px 8px;}
 .panel h2 .tag{font-size:10px; color:#0a111f; background:var(--gold); border-radius:6px; padding:2px 6px; font-weight:800;}
 
 /* ---------- 銘柄リスト ---------- */
-.srow{display:grid; grid-template-columns:40px 1fr 92px 96px; gap:10px; align-items:center; padding:10px 8px; border-radius:10px; border:1px solid transparent; cursor:pointer;}
+.srow{display:grid; grid-template-columns:40px 1fr 76px 88px; gap:10px; align-items:center; padding:10px 8px; border-radius:10px; border:1px solid transparent; cursor:pointer;}
 .srow + .srow{border-top:1px solid rgba(34,52,90,.6);}
 .srow:hover{background:rgba(255,255,255,.03);}
 .srow.selected{background:rgba(245,196,81,.07); border-color:rgba(245,196,81,.45);}
 .savatar{width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px; color:#fff; background:var(--c,#345); box-shadow:inset 0 -8px 14px rgba(0,0,0,.25);}
 .savatar.big{width:52px; height:52px; font-size:22px; border-radius:14px;}
-.sname{font-weight:800; font-size:15px; display:flex; align-items:center; gap:6px;}
-.ssec{font-size:11px; color:var(--muted); margin-top:2px;}
+.sname{font-weight:800; font-size:15px; line-height:1.35;}
+.ssec{font-size:11px; color:var(--muted); margin-top:2px; line-height:1.55;}
+.ssec .badge-news{margin-left:6px; vertical-align:1px; white-space:nowrap;}
 .badge-news{font-size:10px; background:rgba(240,82,79,.18); color:#ff8a87; border:1px solid rgba(240,82,79,.5); padding:1px 5px; border-radius:6px; font-weight:800;}
 .badge-news.cool{background:rgba(61,139,253,.15); color:#8dbcff; border-color:rgba(61,139,253,.5);}
-canvas.spark{width:92px; height:30px;}
+canvas.spark{width:76px; height:30px;}
 .sprice{text-align:right;}
 .sprice .sp{font-size:16px; font-weight:800; font-variant-numeric:tabular-nums; border-radius:6px; padding:1px 3px;}
 .sprice .sc{font-size:12px; font-weight:700; font-variant-numeric:tabular-nums;}
@@ -101,6 +102,13 @@ canvas.spark{width:92px; height:30px;}
 .rec-reason{font-size:12px; color:var(--muted); line-height:1.55; margin-top:2px;}
 .rec-none{font-size:13px; color:var(--muted);}
 
+/* ---------- 選択画面のおすすめストリップ ---------- */
+.rec-strip{margin-top:10px; border:1px solid var(--line2); border-radius:10px; padding:10px 12px; background:rgba(245,196,81,.05);}
+.rec-strip-title{font-size:13px; font-weight:800; color:var(--gold); margin-bottom:8px; letter-spacing:.03em;}
+.rec-strip .rec-card{background:rgba(10,17,31,.35);}
+.rec-strip .rec-card.inpick{border-color:var(--gold); background:rgba(245,196,81,.12);}
+.prec-in{font-size:10px; font-weight:800; color:#231a02; background:var(--gold); border-radius:6px; padding:2px 6px; margin-left:6px; white-space:nowrap; vertical-align:2px;}
+
 /* ---------- 詳細 ---------- */
 .dhead{display:flex; gap:12px; align-items:center;}
 .dname{font-size:19px; font-weight:800;}
@@ -111,9 +119,9 @@ canvas.spark{width:92px; height:30px;}
 #mainChart{width:100%; height:230px; display:block; margin-top:10px; background:rgba(255,255,255,.02); border:1px solid rgba(34,52,90,.7); border-radius:10px;}
 @media (max-width:960px){ #mainChart{height:200px;} }
 @media (max-width:560px){
-  .srow{grid-template-columns:34px 1fr 62px 84px; gap:7px; padding:9px 4px;}
+  .srow{grid-template-columns:34px 1fr 56px 80px; gap:7px; padding:9px 4px;}
   .savatar{width:34px; height:34px; font-size:15px; border-radius:10px;}
-  canvas.spark{width:62px; height:26px;}
+  canvas.spark{width:56px; height:26px;}
   .sname{font-size:13.5px;}
   .sprice .sp{font-size:14px;}
   .topbar-in{padding:8px 10px;}
@@ -179,7 +187,8 @@ h1.game-title{margin:0; font-size:34px; font-weight:900; letter-spacing:.02em;}
 .pcard{background:rgba(255,255,255,.03); border:2px solid var(--line); border-radius:12px; padding:11px 12px; cursor:pointer; position:relative; text-align:left; color:var(--text); width:100%;}
 .pcard:active{transform:translateY(1px);}
 .pcard.picked{border-color:var(--gold); background:rgba(245,196,81,.09);}
-.pcard .pc-top{display:flex; align-items:center; gap:8px;}
+.pcard .pc-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.pcard .pc-rec{font-size:10px; font-weight:800; color:#231a02; background:var(--gold); border-radius:6px; padding:2px 6px; white-space:nowrap;}
 .pcard .pc-name{font-weight:800; font-size:14.5px;}
 .pcard .pc-sec{display:block; font-size:11px; color:var(--muted); margin-top:5px;}
 .pcard .pc-price{display:block; font-size:15px; font-weight:800; margin-top:4px; font-variant-numeric:tabular-nums;}
@@ -226,7 +235,7 @@ footer{max-width:1240px; margin:0 auto; padding:6px 16px 26px; color:var(--muted
     <div class="controls">
       <button class="cbtn" id="pauseBtn">一時停止</button>
       <button class="cbtn" id="speedBtn">速度 ×1</button>
-      <button class="cbtn" id="repickBtn">銘柄を選び直す</button>
+      <button class="cbtn" id="repickBtn">おすすめ・銘柄を選ぶ</button>
     </div>
   </div>
 </header>
@@ -250,7 +259,7 @@ footer{max-width:1240px; margin:0 auto; padding:6px 16px 26px; color:var(--muted
         <div id="stockList"><div class="muted small">銘柄を選ぶと、ここに表示されます。</div></div>
       </section>
       <section class="panel">
-        <h2>おすすめ銘柄 <span class="tag">ゲーム内ヒント</span></h2>
+        <h2><span id="recTitle">おすすめ銘柄</span> <span class="tag">ゲーム内ヒント</span></h2>
         <div id="recList"><div class="rec-none">市場が動き出すと、ここにヒントが出ます。</div></div>
       </section>
     </div>
@@ -306,17 +315,16 @@ footer{max-width:1240px; margin:0 auto; padding:6px 16px 26px; color:var(--muted
   登場する会社はすべて架空のもので、株価はゲーム内で自動生成されます。現金は仮想のものです。
 </footer>
 
-<div class="overlay" id="pickOverlay">
+<div class="overlay hidden" id="pickOverlay">
   <div class="ov-card">
     <div class="title-sub">STOCK CHALLENGE</div>
-    <h1 class="game-title">📈 株チャレンジ</h1>
+    <h1 class="game-title" style="font-size:26px;">銘柄を選ぶ</h1>
     <div class="rules">
-      手持ちの仮想資金は <b>¥1,000,000</b>。市場は <b>120日間</b>、ひとりでに動き続けます。<br>
-      ニュースで株価が大きく動くことも。タイミングを見て売買し、最終日の総資産を競いましょう。<br>
-      まずは、取引したい <b>8銘柄</b> を選んでください。
+      いま市場で動いているのは、直近の値動きから選んだ <b>おすすめの8銘柄</b> です。ここで組み合わせを変えられます。<br>
+      確定すると、現金 <b>¥1,000,000</b>・<b>第1日</b> から新しいゲームが始まり、今のゲームは終了します。<br>
+      「やめる」を押せば、今のゲームにそのまま戻ります（市場は動き続けています）。
     </div>
     <div class="pick-head">
-      <h2>銘柄を選ぶ</h2>
       <span id="pickCount">選択中 0 / 8</span>
       <span id="pickMsg"></span>
     </div>
@@ -329,12 +337,17 @@ footer{max-width:1240px; margin:0 auto; padding:6px 16px 26px; color:var(--muted
         <button type="button" class="chip" data-band="2000">2,000円以下</button>
         <button type="button" class="chip" data-band="3000">3,000円以下</button>
       </div>
+      <div class="rec-strip" id="pickRecStrip">
+        <div class="rec-strip-title" id="pickRecTitle">おすすめ</div>
+        <div id="pickRecList"></div>
+      </div>
     </div>
     <div class="nohit" id="pickNoHit" style="display:none">該当する銘柄がありません。<br>検索条件を変えてみてください。</div>
     <div class="pick-grid" id="pickGrid"></div>
     <div class="pick-actions">
       <button class="bigbtn ghost" id="autoPickBtn">おまかせ（自動で8銘柄）</button>
-      <button class="bigbtn primary" id="startBtn" disabled>この8銘柄でスタート</button>
+      <button class="bigbtn primary" id="startBtn" disabled>この8銘柄で最初から始める</button>
+      <button class="bigbtn ghost" id="cancelPickBtn">やめる（今のゲームに戻る）</button>
     </div>
   </div>
 </div>
@@ -419,6 +432,8 @@ let running = false, speed = 1, timer = null, finished = false;
 let nextNewsDay = 4;
 let recs = [], lastRecDay = -99;
 let started = false;
+let recommendedIdx = [];      // おすすめの初期8銘柄（UNIVERSEインデックス）
+let chooserFromResult = false; // 銘柄選択画面を結果画面から開いたか
 
 function buildStock(def){
   const s = Object.assign({}, def);
@@ -436,12 +451,38 @@ function buildStock(def){
 }
 function resetAll(){
   stocks = UNIVERSE.map(buildStock);
+  recommendedIdx = recommendedLineup();
   market = []; chosenIdx = [];
   cash = START_CASH; day = 1; trades = 0; realized = 0;
   holdings = {}; effects = []; logs = [];
   sel = 0; finished = false; started = false;
   nextNewsDay = randInt(3, 5);
   recs = []; lastRecDay = -99;
+}
+/* おすすめの初期8銘柄： ゲーム中のおすすめ判定（computeRecs）と同じ物差しで
+   開始時点の値動きを採点し、光った銘柄＋グループ（セクター系統）のばらつきで8銘柄にする */
+function recommendedLineup(){
+  const scored = [];
+  stocks.forEach((s, i) => {
+    const r5 = retN(s, 5);
+    if (r5 >= 0.04) scored.push({i, score: 2 + r5 * 10});        // 勢い
+    else if (r5 <= -0.06) scored.push({i, score: 2 + Math.abs(r5) * 10}); // 反発狙い
+  });
+  scored.sort((a, b) => b.score - a.score);
+  const chosen = [];
+  const usedGroups = new Set();
+  scored.slice(0, 3).forEach(c => { chosen.push(c.i); usedGroups.add(stocks[c.i].group); });
+  while (chosen.length < PICK_COUNT){
+    let best = -1, bestScore = -Infinity;
+    stocks.forEach((s, i) => {
+      if (chosen.indexOf(i) >= 0) return;
+      const sc = (usedGroups.has(s.group) ? 0 : 100) + retN(s, 5) * 10 - s.vol;
+      if (sc > bestScore){ bestScore = sc; best = i; }
+    });
+    if (best < 0) break;
+    chosen.push(best); usedGroups.add(stocks[best].group);
+  }
+  return chosen.sort((a, b) => a - b);
 }
 function totalAssets(){ return cash + stockValue(); }
 function stockValue(){ let v = 0; for (const k in holdings) v += holdings[k].shares * market[+k].price; return v; }
@@ -459,7 +500,7 @@ function renderPick(){
     b.className = 'pcard' + (picked.has(i) ? ' picked' : '');
     b.innerHTML = '<span class="check">✓</span>' +
       '<span class="pc-top"><span class="savatar" style="--c:' + s.color + ';width:32px;height:32px;font-size:14px;border-radius:9px;">' + s.mark + '</span>' +
-      '<span class="pc-name">' + s.name + '</span></span>' +
+      '<span class="pc-name">' + s.name + '</span>' + (recommendedIdx.indexOf(i) >= 0 ? '<span class="pc-rec">おすすめ</span>' : '') + '</span>' +
       '<span class="pc-sec">' + s.code + ' ・ ' + s.sector + '</span>' +
       '<span class="pc-price">' + fmtYen(s.price) + '</span>' +
       '<span class="pc-risk">' + r.t + ' <span class="dots">' + r.dots + '</span></span>';
@@ -469,6 +510,7 @@ function renderPick(){
   $('pickNoHit').style.display = shown ? 'none' : '';
   $('pickCount').textContent = '選択中 ' + picked.size + ' / ' + PICK_COUNT;
   $('startBtn').disabled = picked.size !== PICK_COUNT;
+  renderPickRecs();
 }
 function togglePick(i){
   if (picked.has(i)) picked.delete(i);
@@ -480,10 +522,12 @@ function togglePick(i){
   renderPick();
 }
 function autoPick(){
-  picked = new Set();
-  const idx = stocks.map((_, i) => i);
+  const idx = UNIVERSE.map((_, i) => i);
   for (let i = idx.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
-  idx.slice(0, PICK_COUNT).forEach(i => picked.add(i));
+  const sel8 = idx.slice(0, PICK_COUNT);
+  resetAll();
+  picked = new Set(sel8);
+  chooserFromResult = false;
   startGame();
 }
 
@@ -501,15 +545,30 @@ function startGame(){
   render();
   setRunning(true);
 }
-function backToPick(){
-  setRunning(false);
-  const keep = chosenIdx.slice();
+/* 銘柄選択画面（おすすめ・銘柄を選ぶ）： 確定したら新しいゲームを最初から始める */
+function confirmLineup(){
+  if (picked.size !== PICK_COUNT) return;
+  const sel8 = [...picked];
   resetAll();
-  picked = new Set(keep);
+  picked = new Set(sel8);
+  chooserFromResult = false;
+  startGame();
+}
+function openChooser(fromResult){
+  chooserFromResult = !!fromResult;
+  picked = new Set(chosenIdx);
+  pickQ = ''; pickBand = 0;
+  $('pickSearch').value = '';
+  document.querySelectorAll('#pickChips .chip').forEach(c => c.classList.toggle('on', Number(c.dataset.band) === 0));
   renderPick();
   $('resultOverlay').classList.add('hidden');
   $('pickOverlay').classList.remove('hidden');
-  render();
+  // 市場は止めない： 選択中も裏で動き続ける
+}
+function closeChooser(){
+  $('pickOverlay').classList.add('hidden');
+  if (chooserFromResult) $('resultOverlay').classList.remove('hidden');
+  chooserFromResult = false;
 }
 function setRunning(v){
   running = v && started && !finished;
@@ -633,35 +692,78 @@ function effectSumFor(i, s){
   effects.forEach(e => { if (e.target === 'all' || e.target === i || e.target === s.group) eff += e.pct; });
   return eff;
 }
-function computeRecs(){
-  if (!market.length) return;
+/* 候補集合（{ref, s, effIdx}）に対しておすすめ判定を行う共通スコアリング。
+   effIdx はニュース効果の単体ターゲット判定に使う市場インデックス（対象外は -1）。
+   条件に合ったものだけをスコア順で返す（上限なし・フォールバックなし）。 */
+function scoreRecs(cands){
   const scored = [];
-  market.forEach((s, i) => {
+  cands.forEach(c => {
+    const s = c.s;
     const r5 = retN(s, 5);
-    const eff = effectSumFor(i, s);
+    const eff = effectSumFor(c.effIdx, s);
     if (eff >= 0.004){
-      scored.push({i, score: 3 + eff * 100, kind: 'news', kindLabel: 'ニュース',
+      scored.push({ref: c.ref, score: 3 + eff * 100, kind: 'news', kindLabel: 'ニュース',
         reason: r5 >= 0
           ? '好材料ニュースが出ており、上昇の勢いが続いています（直近5日 ' + fmtPct(r5) + '）'
           : '好材料ニュースが出ました。直近5日 ' + fmtPct(r5) + ' と押している今が、仕込みどころかもしれません'});
     } else if (r5 >= 0.04){
-      scored.push({i, score: 2 + r5 * 10, kind: 'momentum', kindLabel: '勢い',
+      scored.push({ref: c.ref, score: 2 + r5 * 10, kind: 'momentum', kindLabel: '勢い',
         reason: '直近5日で ' + fmtPct(r5) + ' 上昇し、勢いに乗っています'});
     } else if (r5 <= -0.06){
-      scored.push({i, score: 2 + Math.abs(r5) * 10, kind: 'dip', kindLabel: '反発狙い',
+      scored.push({ref: c.ref, score: 2 + Math.abs(r5) * 10, kind: 'dip', kindLabel: '反発狙い',
         reason: '直近5日で ' + fmtPct(r5) + ' と大きく下げました。反発を狙う候補です'});
     }
   });
   scored.sort((a, b) => b.score - a.score);
-  recs = scored.slice(0, 3);
-  if (!recs.length){
-    let bi = 0, br = -Infinity;
-    market.forEach((s, i) => { const r = retN(s, 5); if (r > br){ br = r; bi = i; } });
-    recs = [{i: bi, score: 0, kind: 'steady', kindLabel: '堅調',
-      reason: '目立った材料はありませんが、直近5日の値動き（' + fmtPct(br) + '）が最も堅調です'}];
-  }
+  return scored;
+}
+/* 条件に合う銘柄が無いときの「堅調」フォールバック（候補集合の中で直近5日が最良の1銘柄） */
+function steadyRec(cands){
+  let best = cands[0], br = -Infinity;
+  cands.forEach(c => { const r = retN(c.s, 5); if (r > br){ br = r; best = c; } });
+  return {ref: best.ref, score: 0, kind: 'steady', kindLabel: '堅調',
+    reason: '目立った材料はありませんが、直近5日の値動き（' + fmtPct(br) + '）が最も堅調です'};
+}
+function computeRecs(){
+  if (!market.length) return;
+  // ゲーム中パネルは一覧の価格チップに従う： 帯が有効なら帯内の銘柄だけが候補
+  const cands = [];
+  market.forEach((s, i) => { if (listBand <= 0 || s.price <= listBand) cands.push({ref: i, s, effIdx: i}); });
+  let scored = scoreRecs(cands).slice(0, 3);
+  if (!scored.length && cands.length) scored = [steadyRec(cands)];
+  recs = scored.map(r => ({i: r.ref, score: r.score, kind: r.kind, kindLabel: r.kindLabel, reason: r.reason}));
   lastRecDay = day;
   renderRecs();
+}
+/* 選択画面のストリップ： 現在の絞り込み（検索＋価格帯）に合う銘柄からおすすめを出す。
+   再計算はフィルタ変更・選択画面を開いたときだけ（価格tickでは再計算しない）。 */
+let pickRecsShown = [];
+function renderPickRecs(){
+  $('pickRecTitle').textContent = pickBand > 0
+    ? pickBand.toLocaleString('ja-JP') + '円以下のおすすめ'
+    : 'おすすめ';
+  const cands = [];
+  stocks.forEach((s, i) => { if (matchStock(s, pickQ, pickBand)) cands.push({ref: i, s, effIdx: chosenIdx.indexOf(i)}); });
+  let list = scoreRecs(cands).slice(0, 3);
+  if (!list.length && cands.length) list = [steadyRec(cands)];
+  pickRecsShown = list;
+  const box = $('pickRecList');
+  box.innerHTML = '';
+  if (!list.length){
+    box.innerHTML = '<div class="rec-none">この条件のおすすめはありません</div>';
+    return;
+  }
+  list.forEach(r => {
+    const s = stocks[r.ref];
+    const d = document.createElement('div');
+    d.className = 'rec-card' + (picked.has(r.ref) ? ' inpick' : '');
+    d.innerHTML = '<span class="rec-kind ' + r.kind + '">' + r.kindLabel + '</span>' +
+      '<span><span class="rec-name prec-name">' + s.name + '<span class="rp prec-price">' + fmtYen(s.price) + '</span>' +
+      (picked.has(r.ref) ? '<span class="prec-in">選択中</span>' : '') + '</span>' +
+      '<div class="rec-reason prec-reason">' + r.reason + '</div></span>';
+    d.addEventListener('click', () => togglePick(r.ref));
+    box.appendChild(d);
+  });
 }
 
 /* ================= ログ ================= */
@@ -694,8 +796,8 @@ function buildRows(){
     row.className = 'srow';
     row.innerHTML =
       '<div class="savatar" style="--c:' + s.color + '">' + s.mark + '</div>' +
-      '<div><div class="sname">' + s.name + '<span class="scode">' + s.code + '</span><span class="badge-news" style="display:none"></span></div>' +
-      '<div class="ssec">' + s.sector + '<span class="held"></span></div></div>' +
+      '<div><div class="sname">' + s.name + '</div>' +
+      '<div class="ssec"><span class="scode">' + s.code + '</span> ・ ' + s.sector + '<span class="held"></span><span class="badge-news" style="display:none"></span></div></div>' +
       '<canvas class="spark"></canvas>' +
       '<div class="sprice"><div class="sp">' + fmtYen(s.price) + '</div><div class="sc"></div></div>';
     row.addEventListener('click', () => selectStock(i));
@@ -810,8 +912,16 @@ function renderLog(){
   }).join('');
 }
 function renderRecs(){
+  $('recTitle').textContent = listBand > 0
+    ? 'おすすめ銘柄（' + listBand.toLocaleString('ja-JP') + '円以下）'
+    : 'おすすめ銘柄';
   const box = $('recList');
-  if (!recs.length){ box.innerHTML = '<div class="rec-none">市場が動き出すと、ここにヒントが出ます。</div>'; return; }
+  if (!recs.length){
+    box.innerHTML = '<div class="rec-none">' + (listBand > 0
+      ? 'この条件のおすすめはありません'
+      : '市場が動き出すと、ここにヒントが出ます。') + '</div>';
+    return;
+  }
   box.innerHTML = '';
   recs.forEach(r => {
     const s = market[r.i];
@@ -928,11 +1038,12 @@ function finish(){
 
 /* ================= イベント ================= */
 $('autoPickBtn').addEventListener('click', autoPick);
-$('startBtn').addEventListener('click', startGame);
+$('startBtn').addEventListener('click', confirmLineup);
+$('cancelPickBtn').addEventListener('click', closeChooser);
 $('pauseBtn').addEventListener('click', () => setRunning(!running));
 $('speedBtn').addEventListener('click', () => setSpeed(speed === 1 ? 4 : 1));
-$('repickBtn').addEventListener('click', () => { if (started) backToPick(); });
-$('repickBtn2').addEventListener('click', backToPick);
+$('repickBtn').addEventListener('click', () => openChooser(false));
+$('repickBtn2').addEventListener('click', () => openChooser(true));
 $('againBtn').addEventListener('click', () => {
   const keep = chosenIdx.slice();
   resetAll();
@@ -952,6 +1063,7 @@ document.querySelectorAll('#listChips .chip').forEach(ch => ch.addEventListener(
   document.querySelectorAll('#listChips .chip').forEach(c => c.classList.remove('on'));
   ch.classList.add('on');
   listBand = Number(ch.dataset.band);
+  computeRecs(); // おすすめパネルはチップの帯に即追従する
   render();
 }));
 $('buy10').addEventListener('click', () => buy(10));
@@ -972,11 +1084,20 @@ window.__sim = {
   visibleRows: () => rowRefs.filter(r => r.root.style.display !== 'none').map(r => r.name.childNodes[0].textContent),
   togglePick: i => togglePick(i),
   autoPick: () => autoPick(),
-  start: () => startGame(),
+  start: () => confirmLineup(),
+  recommended: () => recommendedIdx.slice(),
+  chooser: () => ({open: !$('pickOverlay').classList.contains('hidden'), fromResult: chooserFromResult}),
+  openChooser: f => openChooser(f),
+  cancelChooser: () => closeChooser(),
+  confirm: () => confirmLineup(),
   state: () => ({day, cash, total: totalAssets(), stockVal: stockValue(),
     prices: market.map(s => s.price), names: market.map(s => s.name),
     holdings: JSON.parse(JSON.stringify(holdings)), trades, realized, finished, running, started}),
-  recs: () => recs.map(r => ({name: market[r.i].name, kind: r.kind, kindLabel: r.kindLabel, reason: r.reason})),
+  recs: () => recs.map(r => ({name: market[r.i].name, price: market[r.i].price, kind: r.kind, kindLabel: r.kindLabel, reason: r.reason})),
+  recTitle: () => $('recTitle').textContent,
+  pickStrip: () => ({title: $('pickRecTitle').textContent,
+    items: pickRecsShown.map(r => ({name: stocks[r.ref].name, price: stocks[r.ref].price, kind: r.kind, kindLabel: r.kindLabel, reason: r.reason, picked: picked.has(r.ref)})),
+    emptyText: ($('pickRecList').querySelector('.rec-none') || {}).textContent || null}),
   select: i => selectStock(i),
   buy: n => buy(n), sell: n => sell(n),
   tickN: n => { for (let k = 0; k < n; k++) tick(); },
@@ -984,10 +1105,12 @@ window.__sim = {
   setSpeed: m => setSpeed(m),
 };
 
-/* ================= 初期化 ================= */
+/* ================= 初期化 =================
+   最初からおすすめの8銘柄で市場が動いている状態で始める */
 resetAll();
+picked = new Set(recommendedIdx);
 renderPick();
-render();
+startGame();
 requestAnimationFrame(rafLoop);
 </script>
 </body>
